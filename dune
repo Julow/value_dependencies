@@ -1,0 +1,8 @@
+(executable
+ (name test)
+ (libraries compiler-libs.common))
+
+(env
+ (dev
+  (flags
+   (:standard -w -9))))
