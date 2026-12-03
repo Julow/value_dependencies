@@ -10,3 +10,13 @@ module M = struct
 end
 
 let e = M.d
+
+type 'a r = { r : 'a }
+
+let ref v = { r = v }
+
+let { r } = ref 0
+let { r = _ } = ref 0
+let { r = f } = ref 0
+
+let g as h = f

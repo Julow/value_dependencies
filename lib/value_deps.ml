@@ -1,4 +1,4 @@
-(* open Typedtree *)
+open Typedtree
 open Vendored_ocaml
 open Cmt_format_540
 open Format
@@ -19,32 +19,60 @@ let rec pp_path ppf = function
   | Papply (p, a) -> fprintf ppf "%a(%a)" pp_path p pp_path a
   | Pextra_ty (p, _) -> fprintf ppf "%a._" pp_path p
 
-(* let rec pp_address ppf = function *)
-(*   | Env.Aident ident -> pp_ident ppf ident *)
-(*   | Adot (p, n) -> fprintf ppf "%a.%d" pp_address p n *)
+(** Idents bound by a value binding. Might be [[]]. *)
+let idents_of_value_binding vb =
+  let idents = ref [] in
+  let add id = idents := id :: !idents in
+  let iter = Tast_iterator.default_iterator in
+  let iter =
+    {
+      iter with
+      pat =
+        (fun (type a) sub (pat : a general_pattern) ->
+          (match pat.pat_desc with
+          | Tpat_var (id, _, _) | Tpat_alias (_, id, _, _, _) -> add id
+          | _ -> ());
+          iter.pat sub pat);
+    }
+  in
+  iter.pat iter vb.vb_pat;
+  !idents
 
-(* type occur = Shape.Sig_component_kind.t * Path.t * Location.t *)
+module Traverse = struct
+  type elem =
+    | Occur of
+        Shape.Sig_component_kind.t
+        * Path.t
+        * Location.t
+        * Shape_reduce.result option
+    | Scope of Ident.t list * Location.t * elem list
 
-(* type traverse = { *)
-(*   mutable occurrences : occur list *)
-(* } *)
+  type t = elem list ref
 
-(* let find_address namespace env path = *)
-(*   try *)
-(*     match namespace with *)
-(*     | Shape.Sig_component_kind.Value -> `Found (Env.find_value_address path env) *)
-(*     | Constructor -> `Found (Env.find_constructor_address path env) *)
-(*     | Module -> `Found (Env.find_module_address path env) *)
-(*     | Class -> `Found (Env.find_class_address path env) *)
-(*     | Type | Label | Module_type | Extension_constructor | Class_type -> *)
-(*         `Not_needed *)
-(*   with Not_found -> *)
-(*   match namespace with *)
-(*   | Shape.Sig_component_kind.Value -> *)
-(*     (match Env.find_value path env with *)
-(*      | _ -> `Found_env *)
-(*      | exception Not_found -> `Not_found) *)
-(*   | _ -> `Not_found *)
+  let create () : t = ref []
+  let add t kind path loc res = t := Occur (kind, path, loc, res) :: !t
+
+  let nested t idents loc f =
+    let parent = !t in
+    t := [];
+    f ();
+    t := Scope (idents, loc, List.rev !t) :: parent
+
+  let pp ppf t =
+    let rec pp ppf = function
+      | Occur (kind, path, loc, res) ->
+          fprintf ppf "@[<hv 2>%s %a (%a) result=%a@]"
+            (Shape.Sig_component_kind.to_string kind)
+            pp_path path pp_loc loc
+            (pp_print_option Shape_reduce.print_result)
+            res
+      | Scope (idents, loc, elems) ->
+          fprintf ppf "@[<v 2>@[<hv 4>Scope %a (%a)@]@,%a@]"
+            (pp_print_list ~pp_sep:pp_print_space pp_ident)
+            idents pp_loc loc (pp_print_list pp) elems
+    in
+    fprintf ppf "@[<v 0>%a@]@\n" (pp_print_list pp) (List.rev !t)
+end
 
 (* From [Cmt_format]. *)
 let reduce_and_store ~f ~namespace env _lid path =
@@ -70,39 +98,27 @@ let rec index_components ~f namespace env lid path =
   | _, _ -> ()
 
 let traverse cmt =
+  let traverse = Traverse.create () in
   let occurrences ~namespace env path lid_loc =
-    let pp_result ppf = function
-      | Some res -> Shape_reduce.print_result ppf res
-      | None -> fprintf ppf "None"
-    in
     index_components namespace env lid_loc path ~f:(fun path res ->
-        printf "  @[<hv 2>%s %a (%a) result=%a@]@\n"
-          (Shape.Sig_component_kind.to_string namespace)
-          pp_path path pp_loc lid_loc.Location.loc pp_result res)
+        Traverse.add traverse namespace path lid_loc.Location.loc res)
   in
-  let tast_iter = iter_on_occurrences ~f:occurrences in
-  let tast_iter =
+  let iter = iter_on_occurrences ~f:occurrences in
+  let iter =
     {
-      tast_iter with
-      structure_item =
-        (fun sub stri ->
-          printf "enter@\n";
-          tast_iter.structure_item sub stri;
-          printf "exit@\n");
+      iter with
+      (* structure_item = *)
+      (*   (fun sub stri -> *)
+      (*     Traverse.nested traverse [] stri.str_loc (fun () -> *)
+      (*         iter.structure_item sub stri)); *)
+      value_binding =
+        (fun sub vb ->
+          Traverse.nested traverse (idents_of_value_binding vb) vb.vb_loc
+            (fun () -> iter.value_binding sub vb));
     }
   in
-  iter_on_annots tast_iter cmt.cmt_annots
-
-(* let traverse2 cmt = *)
-(*   let pp_result ppf r = Shape_reduce.print_result ppf r in *)
-(*   let idx : (Longident.t Location.loc * Shape_reduce.result) list = *)
-(*     Cmt_format_540.index_occurrences cmt.cmt_annots *)
-(*   in *)
-(*   List.iter *)
-(*     (fun (lid, red) -> *)
-(*       printf "@[<hv 2>%a (%a)@ result=%a@]@\n" pp_longident lid.Location.txt *)
-(*         pp_loc lid.loc pp_result red) *)
-(*     idx *)
+  iter_on_annots iter cmt.cmt_annots;
+  Format.printf "%a" Traverse.pp traverse
 
 let traverse_cmt ~fname =
   match read fname with
