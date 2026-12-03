@@ -1,0 +1,5 @@
+(executable
+ (name main)
+ (public_name value_deps)
+ (package value_deps)
+ (libraries value_deps cmdliner))

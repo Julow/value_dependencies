@@ -1,4 +1,5 @@
 (* open Typedtree *)
+open Vendored_ocaml
 open Cmt_format_540
 open Format
 
@@ -103,10 +104,8 @@ let traverse cmt =
 (*         pp_loc lid.loc pp_result red) *)
 (*     idx *)
 
-let () =
-  match read Sys.argv.(1) with
+let traverse_cmt fname =
+  match read fname with
   | Some _, None -> failwith "Is a .cmi"
   | None, None -> failwith "Bad file"
   | _, Some cmt -> traverse cmt
-
-(* dune exec -- ./test.exe _build/default/.test.eobjs/byte/dune__exe__Cmt_format_540.cmt *)

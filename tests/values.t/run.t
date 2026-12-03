@@ -1,6 +1,6 @@
   $ ocamlc -bin-annot test.ml
 
-  $ value_deps test.cmt
+  $ value_deps values test.cmt
   enter
   exit
   enter

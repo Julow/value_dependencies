@@ -8,15 +8,15 @@
   _build/install/default/lib/test/b
   _build/install/default/lib/test/a
 
-  $ library_deps test.b
-  Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
+  $ value_deps libraries test.b
   findlib: findlib.internal
   findlib.internal: 
   test.a: findlib
   test.b: test.a
-
-  $ library_deps test.a
   Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
+
+  $ value_deps libraries test.a
   findlib: findlib.internal
   findlib.internal: 
   test.a: findlib
+  Using local libraries in _build/install/default/lib. Update with 'dune build @install'.

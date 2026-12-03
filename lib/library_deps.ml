@@ -14,7 +14,7 @@ let ocamlpath_with_local_lib ocamlpath =
 
 (** Like [Findlib.package_deep_ancestors] but return a map containing
     dependencies between each packages. *)
-let rec ancestor_map acc pkgs =
+let rec _ancestor_map acc pkgs =
   List.fold_left
     (fun acc pkg ->
       if Mstr.mem pkg acc then acc
@@ -23,13 +23,11 @@ let rec ancestor_map acc pkgs =
         | exception Fl_package_base.No_such_package _ ->
             Printf.eprintf "Error: Package %S not found\n" pkg;
             acc
-        | ancestors -> ancestor_map (Mstr.add pkg ancestors acc) ancestors)
+        | ancestors -> _ancestor_map (Mstr.add pkg ancestors acc) ancestors)
     acc pkgs
 
-let () =
-  let args = List.tl (Array.to_list Sys.argv) in
+let ancestor_map pkgs = Mstr.to_list (_ancestor_map Mstr.empty pkgs)
+
+let init () =
   let env_ocamlpath = ocamlpath_with_local_lib (Sys.getenv_opt "OCAMLPATH") in
-  Findlib.init ?env_ocamlpath ();
-  ancestor_map Mstr.empty args
-  |> Mstr.iter (fun pkg deps ->
-      Printf.printf "%s: %s\n" pkg (String.concat " " deps))
+  Findlib.init ?env_ocamlpath ()

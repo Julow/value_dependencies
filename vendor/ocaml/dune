@@ -1,6 +1,6 @@
-(executable
- (name main)
- (public_name value_deps)
+(library
+ (name vendored_ocaml)
+ (public_name value_deps.vendored_ocaml)
  (libraries compiler-libs.common))
 
 (env
