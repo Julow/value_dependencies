@@ -6,3 +6,6 @@ val init : unit -> unit
 val ancestor_map : pkgs:string list -> (string * string list) list
 (** Return the specified pkgs and all the transitive dependencies, with the
     direct dependency of each. *)
+
+val package_directory : pkg:string -> string
+(** Absolute path. *)

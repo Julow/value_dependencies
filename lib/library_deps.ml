@@ -27,6 +27,7 @@ let rec _ancestor_map acc pkgs =
     acc pkgs
 
 let ancestor_map ~pkgs = Mstr.to_list (_ancestor_map Mstr.empty pkgs)
+let package_directory ~pkg = Findlib.package_directory pkg
 
 let init () =
   let env_ocamlpath = ocamlpath_with_local_lib (Sys.getenv_opt "OCAMLPATH") in
