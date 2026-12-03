@@ -1,0 +1,4 @@
+(executable
+ (name main)
+ (public_name library_deps)
+ (libraries findlib))
