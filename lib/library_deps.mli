@@ -1,0 +1,8 @@
+(** Use findlib to compute dependencies between OCaml libraries. *)
+
+val init : unit -> unit
+(** Must be called before any other function in this module. *)
+
+val ancestor_map : pkgs:string list -> (string * string list) list
+(** Return the specified pkgs and all the transitive dependencies, with the
+    direct dependency of each. *)

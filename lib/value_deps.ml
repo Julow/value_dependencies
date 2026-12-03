@@ -104,7 +104,7 @@ let traverse cmt =
 (*         pp_loc lid.loc pp_result red) *)
 (*     idx *)
 
-let traverse_cmt fname =
+let traverse_cmt ~fname =
   match read fname with
   | Some _, None -> failwith "Is a .cmi"
   | None, None -> failwith "Bad file"

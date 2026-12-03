@@ -26,7 +26,7 @@ let rec _ancestor_map acc pkgs =
         | ancestors -> _ancestor_map (Mstr.add pkg ancestors acc) ancestors)
     acc pkgs
 
-let ancestor_map pkgs = Mstr.to_list (_ancestor_map Mstr.empty pkgs)
+let ancestor_map ~pkgs = Mstr.to_list (_ancestor_map Mstr.empty pkgs)
 
 let init () =
   let env_ocamlpath = ocamlpath_with_local_lib (Sys.getenv_opt "OCAMLPATH") in
