@@ -1,37 +1,31 @@
 open Typedtree
 open Vendored_ocaml
 open Cmt_format_540
-open Format
+open Deps
 
-let pp_loc ppf loc =
-  let p = loc.Location.loc_start in
-  fprintf ppf "%s:%d:%d" p.pos_fname p.pos_lnum p.pos_bol
-
-(* let pp_longident ppf lid = *)
-(*   let pp_sep ppf () = pp_print_string ppf "." in *)
-(*   pp_print_list ~pp_sep pp_print_string ppf (Longident.flatten lid) *)
-
-let pp_ident ppf ident = fprintf ppf "%s" (Ident.unique_name ident)
-
-let rec pp_path ppf = function
-  | Path.Pident ident -> pp_ident ppf ident
-  | Pdot (p, n) -> fprintf ppf "%a.%s" pp_path p n
-  | Papply (p, a) -> fprintf ppf "%a(%a)" pp_path p pp_path a
-  | Pextra_ty (p, _) -> fprintf ppf "%a._" pp_path p
+let rec path_to_dsts =
+  let all_ofs path = List.map Dst.all_of (path_to_dsts path) in
+  function
+  | Path.Pident ident -> [ Dst.Local (Ident.unique_name ident) ]
+  | Pdot (p, _) -> all_ofs p
+  | Papply (p, a) -> all_ofs p @ all_ofs a
+  | Pextra_ty (p, _) -> path_to_dsts p
 
 (** Idents bound by a value binding. Might be [[]]. *)
 let idents_of_value_binding vb =
   let idents = ref [] in
-  let add id = idents := id :: !idents in
   let iter = Tast_iterator.default_iterator in
   let iter =
     {
       iter with
       pat =
         (fun (type a) sub (pat : a general_pattern) ->
-          (match pat.pat_desc with
-          | Tpat_var (id, _, _) | Tpat_alias (_, id, _, _, _) -> add id
-          | _ -> ());
+          let () =
+            match pat.pat_desc with
+            | Tpat_var (id, _, _) | Tpat_alias (_, id, _, _, _) ->
+                idents := id :: !idents
+            | _ -> ()
+          in
           iter.pat sub pat);
     }
   in
@@ -58,7 +52,19 @@ module Traverse = struct
     f ();
     t := Scope (idents, loc, List.rev !t) :: parent
 
-  let pp ppf t =
+  let _pp ppf t =
+    let open Format in
+    let pp_loc ppf loc =
+      let p = loc.Location.loc_start in
+      fprintf ppf "%s:%d:%d" p.pos_fname p.pos_lnum p.pos_bol
+    in
+    let pp_ident ppf ident = fprintf ppf "%s" (Ident.unique_name ident) in
+    let rec pp_path ppf = function
+      | Path.Pident ident -> pp_ident ppf ident
+      | Pdot (p, n) -> fprintf ppf "%a.%s" pp_path p n
+      | Papply (p, a) -> fprintf ppf "%a(%a)" pp_path p pp_path a
+      | Pextra_ty (p, _) -> fprintf ppf "%a._" pp_path p
+    in
     let rec pp ppf = function
       | Occur (kind, path, loc, res) ->
           fprintf ppf "@[<hv 2>%s %a (%a) result=%a@]"
@@ -72,6 +78,29 @@ module Traverse = struct
             idents pp_loc loc (pp_print_list pp) elems
     in
     fprintf ppf "@[<v 0>%a@]@\n" (pp_print_list pp) (List.rev !t)
+
+  let to_deps t =
+    let module M = Map.Make (Deps.Src) in
+    let multi_add_to_list k vs m =
+      let vs = try vs @ M.find k m with Not_found -> vs in
+      M.add k vs m
+    in
+    let rec loop ~src acc = function
+      | Occur (_, path, _, res) ->
+          let dsts =
+            match res with
+            | Some r -> [ Dst.Global r ]
+            | None -> path_to_dsts path
+          in
+          multi_add_to_list src dsts acc
+      | Scope (idents, _, elems) ->
+          List.fold_left
+            (fun acc ident ->
+              let src = Src.Value (Ident.unique_name ident) in
+              List.fold_left (loop ~src) acc elems)
+            acc idents
+    in
+    List.fold_left (loop ~src:Src.Everything) M.empty !t |> M.to_list
 end
 
 (* From [Cmt_format]. *)
@@ -107,10 +136,6 @@ let traverse cmt =
   let iter =
     {
       iter with
-      (* structure_item = *)
-      (*   (fun sub stri -> *)
-      (*     Traverse.nested traverse [] stri.str_loc (fun () -> *)
-      (*         iter.structure_item sub stri)); *)
       value_binding =
         (fun sub vb ->
           Traverse.nested traverse (idents_of_value_binding vb) vb.vb_loc
@@ -118,7 +143,7 @@ let traverse cmt =
     }
   in
   iter_on_annots iter cmt.cmt_annots;
-  Format.printf "%a" Traverse.pp traverse
+  Traverse.to_deps traverse
 
 let traverse_cmt ~fname =
   match read fname with

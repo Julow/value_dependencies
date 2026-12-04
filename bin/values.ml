@@ -13,8 +13,8 @@ let traverse_package ~pkg =
   | cmts ->
       List.iter
         (fun fname ->
-          Printf.printf "Traversing %s\n" fname;
-          Value_deps.traverse_cmt ~fname)
+          Format.printf "Traversing %s@\n%a@\n" fname Deps.Cmt_deps.pp
+            (Value_deps.traverse_cmt ~fname))
         cmts
 
 let main pkgs =
