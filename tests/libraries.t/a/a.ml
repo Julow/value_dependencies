@@ -20,3 +20,6 @@ let { r = _ } = ref 0
 let { r = f } = ref 0
 
 let g as h = f
+
+module Alias = M
+module Sm = Map.Make (String)

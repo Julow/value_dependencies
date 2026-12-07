@@ -1,24 +1,23 @@
 let fpf = Format.fprintf
 
 module Src = struct
-  type t = Everything | Value of string
+  type t = Everything | Value of Shape.Uid.t
 
   let compare = Stdlib.compare
 
   let pp ppf = function
     | Everything -> fpf ppf "(everything)"
-    | Value name -> fpf ppf "%s" name
+    | Value uid -> Shape.Uid.print ppf uid
 end
 
 module Dst = struct
-  type t = Global of Shape_reduce.result | Local of string | All_of of t
+  type t =
+    | Value of { uid : Shape.Uid.t; lid : string Location.loc }
+    | Module of { path : Path.t; lid : string Location.loc }
 
-  let all_of = function All_of _ as t -> t | t -> All_of t
-
-  let rec pp ppf = function
-    | Global r -> Shape_reduce.print_result ppf r
-    | Local p -> fpf ppf "local(%s)" p
-    | All_of p -> fpf ppf "%a.*" pp p
+  let pp ppf = function
+    | Value { uid; _ } -> Shape.Uid.print ppf uid
+    | Module { path; _ } -> fpf ppf "%s" (Path.name path)
 end
 
 module Cmt_deps = struct

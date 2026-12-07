@@ -1,0 +1,3 @@
+(library
+ (name c)
+ (public_name test.c))

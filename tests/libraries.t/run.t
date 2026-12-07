@@ -5,14 +5,16 @@
   _build/install/default
   _build/install/default/lib
   _build/install/default/lib/test
-  _build/install/default/lib/test/b
+  _build/install/default/lib/test/c
   _build/install/default/lib/test/a
+  _build/install/default/lib/test/b
 
   $ value_deps libraries test.b
   findlib: findlib.internal
   findlib.internal: 
   test.a: findlib
-  test.b: test.a
+  test.b: test.a test.c
+  test.c: 
   Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
 
   $ value_deps libraries test.a
@@ -23,21 +25,25 @@
 
   $ value_deps values test.b
   Traversing _build/install/default/lib/test/a/a.cmt
-  b_275: local(a_274) Unresolved: CU Stdlib . "+"[value] 
-  d_278: local(N_277) local(N_277).* local(a_274) Unresolved:
-                                                  CU Stdlib . "+"[value] 
-  e_280: local(M_279) local(M_279).*
-  f_286: local(ref_283) local(r_281)
-  g_287: local(f_286)
-  h_288: local(f_286)
-  r_285: local(ref_283) local(r_281)
-  ref_283: local(v_284) local(r_281)
+  (everything): M Stdlib.Map.Make Stdlib.String
+  A.1: A.0 [intf]Stdlib.46
+  A.4: A.2 A.0 [intf]Stdlib.46
+  A.6: A.4
+  A.9: A.10
+  A.11: A.9
+  A.12: A.9
+  A.13: A.12
+  A.14: A.12
   
   Traversing _build/install/default/lib/test/b/b.cmt
-  a_274: Unresolved: CU A  Unresolved: CU A . "a"[value] 
-  d_285: Unresolved: CU A  Unresolved: CU A . "M"[module]  Unresolved:
-                                                           CU A . "M"[module] .
-                                                           "d"[value] 
+  (everything): A.M A
+  B.0: A.0
+  B.1: A.4
+  B.3: A.1
+  B.4: A.4 A.M
+  B.5: [intf]C.0
+  
+  Traversing _build/install/default/lib/test/c/c.cmt
   
   Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
   Warning: No .cmt files for package "findlib"
