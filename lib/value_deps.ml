@@ -50,19 +50,21 @@ module Traverse = struct
     t := Scope (uids, loc, List.rev !t) :: parent
 
   let to_deps t =
-    let rec loop acc elems =
+    let rec loop dsts acc elems =
       List.fold_left
         (fun (dsts, acc) -> function
           | Occur dst -> (dst :: dsts, acc)
-          | Scope (uids, loc, elems) ->
-              let childs, acc = loop acc elems in
+          | Scope ([], _, elems) ->
+            loop dsts acc elems
+          | Scope (((_::_) as uids), loc, elems) ->
+            let childs, acc = loop [] acc elems in
               ( dsts,
                 List.fold_left
                   (fun acc uid -> (Src.Value (uid, loc), childs) :: acc)
                   acc uids ))
-        ([], acc) elems
+        (dsts, acc) elems
     in
-    match loop [] !t with
+    match loop [] [] !t with
     | [], acc -> acc
     | dsts, acc -> (Src.Everything, dsts) :: acc
 end

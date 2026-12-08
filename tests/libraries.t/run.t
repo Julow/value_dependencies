@@ -25,7 +25,7 @@
 
   $ value_deps values test.b
   Traversing _build/install/default/lib/test/a/a.cmt
-  (everything): M Stdlib.Map.Make Stdlib.String
+  (everything): A.9 M Stdlib.Map.Make Stdlib.String
   A.0 (a/a.ml:1): 
   A.1 (a/a.ml:2): A.0 [intf]Stdlib.46
   A.2 (a/a.ml:6): 
