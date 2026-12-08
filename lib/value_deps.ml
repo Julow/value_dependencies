@@ -65,8 +65,11 @@ let traverse cmt =
                 (Dst.Value { uid = vd.val_uid; lid = lid_string lid })
           | _ -> ());
           iter.expr sub e);
-      (* Reached by every module occurrence: [module A = B], [B(C)],
-         [open B], [let open B in], [include B]. *)
+      binding_op =
+        (fun sub bop ->
+          Traverse.add traverse
+            (Dst.Value { uid = bop.bop_op_val.val_uid; lid = bop.bop_op_name });
+          iter.binding_op sub bop);
       module_expr =
         (fun sub me ->
           (match me.mod_desc with

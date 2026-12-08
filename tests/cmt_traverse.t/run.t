@@ -13,3 +13,21 @@
   Traversing $TESTCASE_ROOT/lib/test/test.cmt
   (everything): [intf]Stdlib.208
   
+
+  $ bash test.sh <<EOF
+  > let (let*) = Result.bind
+  > let x = let* () = Ok () in Ok ()
+  > EOF
+  Traversing $TESTCASE_ROOT/lib/test/test.cmt
+  Test.0 (test.ml:1): [intf]Stdlib__Result.10
+  Test.1 (test.ml:2): Test.0
+  
+
+  $ bash test.sh <<EOF
+  > open Result.Syntax
+  > let x = let* () = Ok () in Ok ()
+  > EOF
+  Traversing $TESTCASE_ROOT/lib/test/test.cmt
+  (everything): Stdlib.Result.Syntax
+  Test.0 (test.ml:2): [intf]Stdlib__Result.26
+  
