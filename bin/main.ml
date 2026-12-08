@@ -19,5 +19,10 @@ let values_cmd =
   let doc = "Compute the dependencies between values across several modules." in
   Cmd.v (Cmd.info "values" ~doc) Term.(const Values.main $ args_pkgs)
 
-let cmd = Cmd.group (Cmd.info "value_deps") [ libraries_cmd; values_cmd ]
+let archives_cmd =
+  let doc = "Compute the dependencies between modules in .cma archives." in
+  Cmd.v (Cmd.info "archives" ~doc) Term.(const Archives.main $ args_pkgs)
+
+let cmd =
+  Cmd.group (Cmd.info "value_deps") [ libraries_cmd; values_cmd; archives_cmd ]
 let () = exit (Cmd.eval cmd)

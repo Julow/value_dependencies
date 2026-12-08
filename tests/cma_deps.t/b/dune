@@ -1,0 +1,4 @@
+(library
+ (name b)
+ (public_name test.b)
+ (libraries a))

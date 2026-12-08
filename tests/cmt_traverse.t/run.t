@@ -31,3 +31,19 @@
   (everything): Stdlib.Result.Syntax
   Test.0 (x test.ml:2): [intf]Stdlib__Result.26
   
+
+  $ bash test.sh <<EOF
+  > module M = Map.Make (String)
+  > EOF
+  Traversing $TESTCASE_ROOT/lib/test/test.cmt
+  (everything): Stdlib.Map.Make Stdlib.String
+  
+
+  $ bash test.sh <<EOF
+  > let f () =
+  >   let module M = Map.Make (String) in
+  >   M.empty
+  > EOF
+  Traversing $TESTCASE_ROOT/lib/test/test.cmt
+  Test.0 (f test.ml:1): [intf]Stdlib__Map.5 Stdlib.String Stdlib.Map.Make
+  

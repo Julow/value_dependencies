@@ -29,6 +29,13 @@ let rec _ancestor_map acc pkgs =
 let ancestor_map ~pkgs = Mstr.to_list (_ancestor_map Mstr.empty pkgs)
 let package_directory ~pkg = Findlib.package_directory pkg
 
+let package_archive ~pkg =
+  match Findlib.package_property [ "byte" ] pkg "archive" with
+  | exception Not_found -> None
+  | archive when Filename.check_suffix archive ".cma" ->
+      Some (Findlib.resolve_path ~base:(package_directory ~pkg) archive)
+  | _ -> None
+
 let init () =
   let env_ocamlpath = ocamlpath_with_local_lib (Sys.getenv_opt "OCAMLPATH") in
   Findlib.init ?env_ocamlpath ()

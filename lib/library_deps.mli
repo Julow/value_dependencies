@@ -9,3 +9,6 @@ val ancestor_map : pkgs:string list -> (string * string list) list
 
 val package_directory : pkg:string -> string
 (** Absolute path. *)
+
+val package_archive : pkg:string -> string option
+(** Absolute path of the [.cma] file of a package. *)
