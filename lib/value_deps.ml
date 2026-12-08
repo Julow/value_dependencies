@@ -15,7 +15,7 @@ let rec string_of_longident =
 
 let uids_of_value_binding vb =
   List.map
-    (fun (_, loc, _, uid) -> Src.Value (uid, loc.Location.loc))
+    (fun (_, name_loc, _, uid) -> Src.Value (uid, name_loc))
     (let_bound_idents_full [ vb ])
 
 module Traverse = struct
