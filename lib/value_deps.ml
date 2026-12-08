@@ -14,54 +14,33 @@ let rec string_of_longident =
         (string_of_longident b.txt)
 
 let uids_of_value_binding vb =
-  let uids = ref [] in
-  let iter = Tast_iterator.default_iterator in
-  let iter =
-    {
-      iter with
-      pat =
-        (fun (type a) sub (pat : a general_pattern) ->
-          let () =
-            match pat.pat_desc with
-            | Tpat_var (_, _, uid) | Tpat_alias (_, _, _, uid, _) ->
-                uids := uid :: !uids
-            | _ -> ()
-          in
-          iter.pat sub pat);
-    }
-  in
-  iter.pat iter vb.vb_pat;
-  !uids
+  List.map
+    (fun (_, loc, _, uid) -> Src.Value (uid, loc.Location.loc))
+    (let_bound_idents_full [ vb ])
 
 module Traverse = struct
-  type elem =
-    | Occur of Dst.t
-    | Scope of Shape.Uid.t list * Location.t * elem list
-
+  type elem = Occur of Dst.t | Scope of Src.t list * elem list
   type t = elem list ref
 
   let create () : t = ref []
   let add t dst = t := Occur dst :: !t
 
-  let nested t uids loc f =
+  let nested t srcs f =
     let parent = !t in
     t := [];
     f ();
-    t := Scope (uids, loc, List.rev !t) :: parent
+    t := Scope (srcs, List.rev !t) :: parent
 
   let to_deps t =
     let rec loop dsts acc elems =
       List.fold_left
         (fun (dsts, acc) -> function
           | Occur dst -> (dst :: dsts, acc)
-          | Scope ([], _, elems) ->
-            loop dsts acc elems
-          | Scope (((_::_) as uids), loc, elems) ->
-            let childs, acc = loop [] acc elems in
+          | Scope ([], elems) -> loop dsts acc elems
+          | Scope (srcs, elems) ->
+              let childs, acc = loop [] acc elems in
               ( dsts,
-                List.fold_left
-                  (fun acc uid -> (Src.Value (uid, loc), childs) :: acc)
-                  acc uids ))
+                List.fold_left (fun acc src -> (src, childs) :: acc) acc srcs ))
         (dsts, acc) elems
     in
     match loop [] [] !t with
@@ -97,8 +76,8 @@ let traverse cmt =
           iter.module_expr sub me);
       value_binding =
         (fun sub vb ->
-          Traverse.nested traverse (uids_of_value_binding vb) vb.vb_loc
-            (fun () -> iter.value_binding sub vb));
+          Traverse.nested traverse (uids_of_value_binding vb) (fun () ->
+              iter.value_binding sub vb));
     }
   in
   iter_on_annots iter cmt.cmt_annots;
