@@ -1,13 +1,17 @@
 let fpf = Format.fprintf
 
+let pp_loc ppf loc =
+  let p = loc.Location.loc_start in
+  fpf ppf "%s:%d" p.Lexing.pos_fname p.pos_lnum
+
 module Src = struct
-  type t = Everything | Value of Shape.Uid.t
+  type t = Everything | Value of Shape.Uid.t * Location.t
 
   let compare = Stdlib.compare
 
   let pp ppf = function
     | Everything -> fpf ppf "(everything)"
-    | Value uid -> Shape.Uid.print ppf uid
+    | Value (uid, loc) -> fpf ppf "%a (%a)" Shape.Uid.print uid pp_loc loc
 end
 
 module Dst = struct
