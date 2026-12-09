@@ -9,12 +9,14 @@ let package_cmts ~pkg =
 
 let traverse_package ~pkg =
   match package_cmts ~pkg with
-  | [] -> Printf.eprintf "Warning: No .cmt files for package %S\n" pkg
+  | [] -> Format.printf "Unanalysable package %S: no .cmt files@\n" pkg
   | cmts ->
       List.iter
         (fun fname ->
-          Format.printf "Traversing %s@\n%a@\n" fname Deps.Cmt_deps.pp
-            (Value_deps.traverse_cmt ~fname))
+          match Value_deps.traverse_cmt ~fname with
+          | Ok deps ->
+              Format.printf "Traversing %s@\n%a@\n" fname Deps.Cmt_deps.pp deps
+          | Error msg -> Format.printf "Unanalysable %s: %s@\n" fname msg)
         cmts
 
 let main pkgs =

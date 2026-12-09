@@ -1,23 +1,5 @@
 open Typedtree
-open Cmt_format
 open Deps
-
-let iter_on_parts (it : Tast_iterator.iterator) = function
-  | Partial_structure s -> it.structure it s
-  | Partial_structure_item s -> it.structure_item it s
-  | Partial_expression e -> it.expr it e
-  | Partial_pattern (_category, p) -> it.pat it p
-  | Partial_class_expr ce -> it.class_expr it ce
-  | Partial_signature s -> it.signature it s
-  | Partial_signature_item s -> it.signature_item it s
-  | Partial_module_type s -> it.module_type it s
-
-let iter_on_annots (it : Tast_iterator.iterator) = function
-  | Implementation s -> it.structure it s
-  | Interface s -> it.signature it s
-  | Packed _ -> ()
-  | Partial_implementation array -> Array.iter (iter_on_parts it) array
-  | Partial_interface array -> Array.iter (iter_on_parts it) array
 
 let rec string_of_longident =
   let open Location in
@@ -64,7 +46,7 @@ module Traverse = struct
     | dsts, acc -> (Src.Everything, dsts) :: acc
 end
 
-let traverse cmt =
+let traverse str =
   let traverse = Traverse.create () in
   let lid_string (lid : Longident.t Location.loc) =
     { lid with Location.txt = string_of_longident lid.txt }
@@ -99,11 +81,29 @@ let traverse cmt =
               iter.value_binding sub vb));
     }
   in
-  iter_on_annots iter cmt.cmt_annots;
+  iter.structure iter str;
   Traverse.to_deps traverse
 
+(** A [.cmt] starts with the magic number of a [.cmi] when the module has no
+    [.mli]. *)
+let read_structure fname =
+  let magic = In_channel.with_open_bin fname Cmt_format.read_magic_number in
+  if
+    not
+      (String.equal magic Config.cmt_magic_number
+      || String.equal magic Config.cmi_magic_number)
+  then Error "not a .cmt file for this version of OCaml"
+  else
+    match (Cmt_format.read_cmt fname).cmt_annots with
+    | Implementation str -> Ok str
+    | Partial_implementation _ -> Error "type-checking failed"
+    | Packed _ -> Error "packed module"
+    | Interface _ | Partial_interface _ -> Error "not an implementation"
+
 let traverse_cmt ~fname =
-  match read fname with
-  | Some _, None -> failwith "Is a .cmi"
-  | None, None -> failwith "Bad file"
-  | _, Some cmt -> traverse cmt
+  match read_structure fname with
+  | Ok str -> Ok (traverse str)
+  | Error _ as err -> err
+  | exception (Sys_error msg | Failure msg) -> Error msg
+  | exception End_of_file -> Error "truncated file"
+  | exception Cmt_format.Error (Not_a_typedtree _) -> Error "not a .cmt file"
