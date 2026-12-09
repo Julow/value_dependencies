@@ -8,8 +8,8 @@ let args_pkgs =
 let libraries_cmd =
   let doc = "Compute the dependencies between libraries." in
   let main pkgs =
-    Library_deps.init ();
-    Library_deps.ancestor_map ~pkgs
+    let libdeps = Library_deps.init () in
+    Library_deps.ancestor_map libdeps ~pkgs
     |> List.iter (fun (pkg, deps) ->
         Printf.printf "%s: %s\n" pkg (String.concat " " deps))
   in
