@@ -24,6 +24,8 @@
   Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
 
   $ value_deps values test.b
+  Unanalysable package "findlib": no .cmt files
+  Unanalysable package "findlib.internal": no .cmt files
   Traversing _build/install/default/lib/test/a/a.cmt
   (everything): A.9 M Stdlib.Map.Make Stdlib.String
   A.0 (a a/a.ml:1): 
@@ -49,5 +51,3 @@
   C.0 (x c/c.ml:1): 
   
   Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
-  Warning: No .cmt files for package "findlib"
-  Warning: No .cmt files for package "findlib.internal"
