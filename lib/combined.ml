@@ -1,5 +1,4 @@
-module SM = Deps.SM
-module VM = Deps.VM
+open Deps
 
 module Cmt_lookup : sig
   type t
@@ -37,8 +36,8 @@ let analyze_cmt fname =
   List.fold_left
     (fun (values, cu_deps) (src, val_deps) ->
       match src with
-      | Deps.Src.Everything -> (values, val_deps @ cu_deps)
-      | Value (uid, loc) -> (VM.add uid { Deps.loc; val_deps } values, cu_deps))
+      | Src.Everything -> (values, val_deps @ cu_deps)
+      | Value (uid, loc) -> (VM.add uid { loc; val_deps } values, cu_deps))
     (VM.empty, [])
     (Value_deps.traverse_cmt ~fname)
 
@@ -51,12 +50,12 @@ let analyze_units libdeps ~lib units =
         match Cmt_lookup.find pkg_cmts ~unit:name with
         | Some cmt -> (
             try (analyze_cmt cmt, None)
-            with Failure msg -> (empty, Some (Deps.Cmt_failed msg)))
+            with Failure msg -> (empty, Some (Cmt_failed msg)))
         | None ->
             Printf.eprintf "Warning: No cmt for module %s\n%!" name;
             (empty, Some No_cmt)
       in
-      SM.add name { Deps.cu_deps; values; cu_val_deps; approx } units)
+      SM.add name { cu_deps; values; cu_val_deps; approx } units)
     SM.empty units
 
 let analyze_libraries libdeps ~libs =
@@ -65,8 +64,8 @@ let analyze_libraries libdeps ~libs =
       let units, approx =
         match archive_of_package libdeps ~pkg:name with
         | Some cma_deps -> (analyze_units libdeps ~lib:name cma_deps, None)
-        | None -> (SM.empty, Some Deps.No_cma)
+        | None -> (SM.empty, Some No_cma)
       in
-      SM.add name { Deps.lib_deps; units; approx } libs)
+      SM.add name { lib_deps; units; approx } libs)
     SM.empty
     (Library_deps.ancestor_map libdeps ~pkgs:libs)

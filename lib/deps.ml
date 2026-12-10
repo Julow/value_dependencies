@@ -1,13 +1,13 @@
-let fpf = Format.fprintf
+let _fpf = Format.fprintf
 
 let pp_loc ppf loc =
   let p = loc.Location.loc_start in
-  fpf ppf "%s:%d" p.Lexing.pos_fname p.pos_lnum
+  _fpf ppf "%s:%d" p.Lexing.pos_fname p.pos_lnum
 
-let pp_string_loc ppf lid = fpf ppf "%S %a" lid.Location.txt pp_loc lid.loc
+let pp_string_loc ppf lid = _fpf ppf "%S %a" lid.Location.txt pp_loc lid.loc
 
 let pp_list pp_a ppf l =
-  let pp_sep ppf () = fpf ppf " " in
+  let pp_sep ppf () = _fpf ppf " " in
   Format.pp_print_list ~pp_sep pp_a ppf l
 
 module Src = struct
@@ -16,9 +16,9 @@ module Src = struct
   let compare = Stdlib.compare
 
   let pp ppf = function
-    | Everything -> fpf ppf "(everything)"
+    | Everything -> _fpf ppf "(everything)"
     | Value (uid, nl) ->
-        fpf ppf "%a (%s %a)" Shape.Uid.print uid nl.txt pp_loc nl.loc
+        _fpf ppf "%a (%s %a)" Shape.Uid.print uid nl.txt pp_loc nl.loc
 end
 
 module Dst = struct
@@ -28,30 +28,7 @@ module Dst = struct
 
   let pp ppf = function
     | Value { uid; _ } -> Shape.Uid.print ppf uid
-    | Module { path; _ } -> fpf ppf "%s" (Path.name path)
-end
-
-module Cmt_deps = struct
-  (** Value bindings in a module and their dependencies. *)
-
-  type t = (Src.t * Dst.t list) list
-
-  let pp ppf t =
-    List.iter
-      (fun (src, dsts) -> fpf ppf "%a: %a@\n" Src.pp src (pp_list Dst.pp) dsts)
-      t
-end
-
-module Cma_deps = struct
-  (** Modules in a library and their dependencies. *)
-
-  type t = (string * string list) list
-
-  let pp ppf t =
-    List.iter
-      (fun (unit, imports) ->
-        fpf ppf "%s: %a@\n" unit (pp_list Format.pp_print_string) imports)
-      t
+    | Module { path; _ } -> _fpf ppf "%s" (Path.name path)
 end
 
 type approx = No_cma | No_cmt | Cmt_failed of string
@@ -60,10 +37,10 @@ type approx = No_cma | No_cmt | Cmt_failed of string
 module SM = Map.Make (String)
 module VM = Shape.Uid.Map
 
-let pp_sm pp_v ppf m =
-  fpf ppf "@[<v 0>";
-  SM.iter (fun k v -> fpf ppf "@[<hv 2>%s:@ %a@]@," k pp_v v) m;
-  fpf ppf "@]"
+let _pp_sm pp_v ppf m =
+  _fpf ppf "@[<v 0>";
+  SM.iter (fun k v -> _fpf ppf "@[<hv 2>%s:@ %a@]@," k pp_v v) m;
+  _fpf ppf "@]"
 
 type value = {
   loc : string Location.loc; [@printer pp_string_loc]
@@ -81,9 +58,9 @@ type cu = {
 
 type lib = {
   lib_deps : string list;
-  units : cu SM.t; [@polyprinter pp_sm]
+  units : cu SM.t; [@polyprinter _pp_sm]
   approx : approx option;
 }
 [@@deriving show { with_path = false }]
 
-type t = (lib SM.t[@polyprinter pp_sm]) [@@deriving show]
+type t = (lib SM.t[@polyprinter _pp_sm]) [@@deriving show]

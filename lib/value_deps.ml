@@ -3,6 +3,8 @@ open Vendored_ocaml
 open Cmt_format_540
 open Deps
 
+type t = (Src.t * Dst.t list) list
+
 let rec string_of_longident =
   let open Location in
   function
@@ -91,3 +93,9 @@ let traverse_cmt ~fname =
   | Some _, None -> failwith "Is a .cmi"
   | None, None -> failwith "Bad file"
   | _, Some cmt -> traverse cmt
+
+let pp ppf t =
+  List.iter
+    (fun (src, dsts) ->
+      Format.fprintf ppf "%a: %a@\n" Src.pp src (pp_list Dst.pp) dsts)
+    t

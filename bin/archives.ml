@@ -5,7 +5,7 @@ let traverse_package libdeps ~pkg =
   | None -> Printf.eprintf "Warning: No .cma file for package %S\n" pkg
   | Some fname ->
       let deps = Cma_deps.read ~fname in
-      Format.printf "Traversing %s@\n%a@\n" fname Deps.Cma_deps.pp deps
+      Format.printf "Traversing %s@\n%a@\n" fname Cma_deps.pp deps
 
 let main pkgs =
   let libdeps = Library_deps.init () in
