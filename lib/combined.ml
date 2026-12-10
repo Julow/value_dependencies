@@ -12,14 +12,17 @@ end = struct
   let unit_name_of_path p =
     String.capitalize_ascii (Filename.remove_extension (Filename.basename p))
 
-  let of_library libdeps ~lib =
-    let dir = Library_deps.package_directory libdeps ~pkg:lib in
+  let of_dir ~dir =
     Fs_utils.scan_dir
       (fun acc path ->
         if String.ends_with ~suffix:".cmt" path then
           SM.add (unit_name_of_path path) path acc
         else acc)
       SM.empty dir
+
+  let of_library libdeps ~lib =
+    let dir = Library_deps.package_directory libdeps ~pkg:lib in
+    of_dir ~dir
 
   let find t ~unit = SM.find_opt unit t
 end
@@ -41,8 +44,7 @@ let analyze_cmt fname =
     (VM.empty, [])
     (Value_deps.traverse_cmt ~fname)
 
-let analyze_units libdeps ~lib units =
-  let pkg_cmts = Cmt_lookup.of_library libdeps ~lib in
+let analyze_units pkg_cmts units =
   List.fold_left
     (fun units (name, cu_deps) ->
       let (values, cu_val_deps), approx =
@@ -58,14 +60,31 @@ let analyze_units libdeps ~lib units =
       SM.add name { cu_deps; values; cu_val_deps; approx } units)
     SM.empty units
 
+let analyze_stdlib libdeps acc =
+  let stdlib_path = Library_deps.stdlib_path libdeps in
+  let units = Cma_deps.read ~fname:(stdlib_path ^ "/stdlib.cma") in
+  let units =
+    (* Don't read the stdlib's cmts before they are huge and contain a lot of
+       uids that don't resolve. *)
+    List.fold_left
+      (fun units (name, cu_deps) ->
+        SM.add name
+          { cu_deps; values = VM.empty; cu_val_deps = []; approx = Some No_cmt }
+          units)
+      SM.empty units
+  in
+  SM.add "stdlib" { lib_deps = []; units; approx = None } acc
+
 let analyze_libraries libdeps ~libs =
   List.fold_left
     (fun libs (name, lib_deps) ->
       let units, approx =
         match archive_of_package libdeps ~pkg:name with
-        | Some cma_deps -> (analyze_units libdeps ~lib:name cma_deps, None)
+        | Some cma_deps ->
+            let pkg_cmts = Cmt_lookup.of_library libdeps ~lib:name in
+            (analyze_units pkg_cmts cma_deps, None)
         | None -> (SM.empty, Some No_cma)
       in
       SM.add name { lib_deps; units; approx } libs)
-    SM.empty
+    (analyze_stdlib libdeps SM.empty)
     (Library_deps.ancestor_map libdeps ~pkgs:libs)

@@ -39,6 +39,8 @@ let package_archive Init ~pkg =
       Some (Findlib.resolve_path ~base:(Findlib.package_directory pkg) archive)
   | _ -> None
 
+let stdlib_path Init = Findlib.ocaml_stdlib ()
+
 let init () =
   let env_ocamlpath = ocamlpath_with_local_lib (Sys.getenv_opt "OCAMLPATH") in
   Findlib.init ?env_ocamlpath ();

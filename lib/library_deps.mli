@@ -14,3 +14,6 @@ val package_directory : t -> pkg:string -> string
 
 val package_archive : t -> pkg:string -> string option
 (** Absolute path of the [.cma] file of a package. *)
+
+val stdlib_path : t -> string
+(** Path to the stdlib modules. *)
