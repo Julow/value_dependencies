@@ -1,4 +1,3 @@
-open Lib
 open Cmdliner
 
 let args_pkgs =
@@ -8,6 +7,7 @@ let args_pkgs =
 let libraries_cmd =
   let doc = "Compute the dependencies between libraries." in
   let main pkgs =
+    let open Lib in
     let libdeps = Library_deps.init () in
     Library_deps.ancestor_map libdeps ~pkgs
     |> List.iter (fun (pkg, deps) ->
@@ -27,8 +27,12 @@ let analyze_cmd =
   let doc = "Compute the dependencies between libraries, value per value." in
   Cmd.v (Cmd.info "analyze" ~doc) Term.(const Analyze.main $ args_pkgs)
 
+let lookup_cmd =
+  let doc = "Whether a value, module or library depend on an other." in
+  Cmd.v (Cmd.info "lookup" ~doc) Term.(const Lookup.main $ args_pkgs)
+
 let cmd =
   Cmd.group (Cmd.info "value_deps")
-    [ analyze_cmd; libraries_cmd; values_cmd; archives_cmd ]
+    [ lookup_cmd; analyze_cmd; libraries_cmd; values_cmd; archives_cmd ]
 
 let () = exit (Cmd.eval cmd)

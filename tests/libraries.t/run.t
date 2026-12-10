@@ -262,3 +262,146 @@
           }
       ; approx = None }
   
+
+  $ value_deps lookup test.b
+  Using local libraries in _build/install/default/lib. Update with 'dune build @install'.
+  Warning: No .cma file for package "findlib"
+  Warning: No cmt for module Fl_compat
+  Warning: No cmt for module Fl_split
+  Warning: No cmt for module Findlib_config
+  Warning: No cmt for module Fl_metatoken
+  Warning: No cmt for module Fl_meta
+  Warning: No cmt for module Fl_metascanner
+  Warning: No cmt for module Fl_topo
+  Warning: No cmt for module Fl_package_base
+  Warning: No cmt for module Findlib
+  Warning: No cmt for module Fl_args
+  Warning: No cmt for module Fl_lint
+  findlib.internal.Findlib.* -> findlib.internal.Findlib.*
+  findlib.internal.Findlib_config.* -> findlib.internal.Findlib_config.* findlib.internal.Findlib.*
+  findlib.internal.Fl_args.* -> findlib.internal.Fl_args.*
+  findlib.internal.Fl_compat.* -> findlib.internal.Fl_compat.* findlib.internal.Findlib_config.* findlib.internal.Findlib.*
+  findlib.internal.Fl_lint.* -> findlib.internal.Fl_lint.*
+  findlib.internal.Fl_meta.* -> findlib.internal.Fl_metascanner.* findlib.internal.Fl_meta.*
+  findlib.internal.Fl_metascanner.* -> findlib.internal.Fl_package_base.* findlib.internal.Fl_metascanner.* findlib.internal.Fl_lint.* findlib.internal.Findlib.*
+  findlib.internal.Fl_metatoken.* -> findlib.internal.Fl_package_base.* findlib.internal.Fl_metatoken.* findlib.internal.Fl_metascanner.* findlib.internal.Fl_meta.* findlib.internal.Fl_lint.* findlib.internal.Findlib.*
+  findlib.internal.Fl_package_base.* -> findlib.internal.Fl_package_base.* findlib.internal.Findlib.*
+  findlib.internal.Fl_split.* -> findlib.internal.Fl_split.* findlib.internal.Fl_package_base.* findlib.internal.Findlib_config.* findlib.internal.Findlib.*
+  findlib.internal.Fl_topo.* -> findlib.internal.Fl_topo.* findlib.internal.Fl_package_base.*
+  findlib.internal.* -> findlib.*
+  test.a.A.A.0 -> test.b.B.B.0 test.a.A.A.4 test.a.A.A.1
+  test.a.A.A.1 -> test.b.B.B.3test.a.A.A.2 -> test.a.A.A.4
+  test.a.A.A.4 -> test.b.B.B.4 test.b.B.B.1 test.a.A.A.6
+  test.a.A.A.9 -> test.a.A.A.12 test.a.A.A.11 test.a.A.*
+  test.a.A.A.12 -> test.a.A.A.14 test.a.A.A.13
+  test.a.A.* -> test.b.B.B.4 test.b.B.* test.b.B.*
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Sys"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Set"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Lexing"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Lazy"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Filename"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib__Array"
+  Warning: findlib.internal.Findlib.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Findlib.* depends on unknown module "CamlinternalLazy"
+  Warning: findlib.internal.Findlib.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Sys"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Lazy"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Filename"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "CamlinternalLazy"
+  Warning: findlib.internal.Findlib_config.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__Hashtbl"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__Array"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib__Arg"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_args.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib__Sys"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_compat.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Set"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Printf"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Map"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Lexing"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_lint.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib__Lexing"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_meta.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__Printf"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__Lexing"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_metascanner.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_metatoken.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_metatoken.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Sys"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Set"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Printf"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Lexing"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Hashtbl"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Filename"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib__Array"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_package_base.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib__Uchar"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib__Sys"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib__String"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib__Buffer"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_split.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: findlib.internal.Fl_topo.* depends on unknown module "Stdlib__Seq"
+  Warning: findlib.internal.Fl_topo.* depends on unknown module "Stdlib__List"
+  Warning: findlib.internal.Fl_topo.* depends on unknown module "Stdlib__Either"
+  Warning: findlib.internal.Fl_topo.* depends on unknown module "Stdlib"
+  Warning: findlib.internal.Fl_topo.* depends on unknown module "CamlinternalFormatBasics"
+  Warning: test.a.A.* depends on unknown module "Stdlib"
+  Warning: test.a.A.* depends on unknown module "Stdlib"
+  Warning: test.a.A.A.1 depends on unknown value [intf]Stdlib.46
+  Warning: test.a.A.A.4 depends on unknown value [intf]Stdlib.46
+  Warning: test.a.A.A.9 depends on unknown value A.10
+  Warning: test.b.B.B.5 depends on unknown value [intf]C.0

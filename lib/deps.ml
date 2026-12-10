@@ -29,6 +29,12 @@ module Dst = struct
   let pp ppf = function
     | Value { uid; _ } -> Shape.Uid.print ppf uid
     | Module { path; _ } -> _fpf ppf "%s" (Path.name path)
+
+  let units_of_path p =
+    List.filter_map
+      (fun ident ->
+        if Ident.persistent ident then Some (Ident.name ident) else None)
+      (Path.heads p)
 end
 
 type approx = No_cma | No_cmt | Cmt_failed of string
